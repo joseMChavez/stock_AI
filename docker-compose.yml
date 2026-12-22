@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    image: magazzino-intelligente
+    ports:
+      # Porta sull'host: http://localhost:8000 (cambiala con PORTA=... nel file .env).
+      - "127.0.0.1:${PORTA:-8000}:8000"
+    # Stesso UID/GID dell'utente dell'host, così i file in ./dati restano tuoi.
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./dati:/app/dati   # catalogo, consulte, utenti e chiave di sessione
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # LM Studio gira sull'host: dal container si raggiunge come host.docker.internal.
+      LMSTUDIO_URL: ${LMSTUDIO_URL:-http://host.docker.internal:1234/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

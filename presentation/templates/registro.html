@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block titolo %}Registrazione{% endblock %}
+{% block classe_corpo %}pagina-accesso{% endblock %}
+{% block contenuto %}
+<main class="scheda-accesso">
+  <div class="text-center text-white mb-4">
+    <span class="logo mb-3"><i class="bi bi-person-plus-fill"></i></span>
+    <h1 class="h3 fw-bold mb-1">Crea un account</h1>
+    <p class="opacity-75 mb-0">Potrai cercare prodotti e posizioni. Per modificare le quantità chiedi a un magazziniere.</p>
+  </div>
+  <div class="card border-0 shadow-lg">
+    <div class="card-body p-4">
+      <form method="post" class="vstack gap-3">
+        <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+        {% if errore %}
+        <div class="alert alert-danger d-flex gap-2 align-items-center mb-0 py-2" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>{{ errore }}
+        </div>
+        {% endif %}
+        <div class="form-floating">
+          <input id="nome" name="nome" class="form-control" placeholder="Nome e cognome"
+                 value="{{ dati.get('nome', '') }}" autocomplete="name">
+          <label for="nome">Nome e cognome (facoltativo)</label>
+        </div>
+        <div class="form-floating">
+          <input id="utente_nome" name="utente_nome" class="form-control" placeholder="Nome utente"
+                 value="{{ dati.get('utente_nome', '') }}" autocomplete="username"
+                 pattern="[A-Za-z0-9._\-]{3,30}" title="3-30 caratteri: lettere, numeri, . _ -" required autofocus>
+          <label for="utente_nome">Nome utente</label>
+        </div>
+        <div class="row g-2">
+          <div class="col-sm-6"><div class="form-floating">
+            <input id="password" name="password" type="password" class="form-control" placeholder="Password"
+                   minlength="8" autocomplete="new-password" required>
+            <label for="password">Password</label>
+          </div></div>
+          <div class="col-sm-6"><div class="form-floating">
+            <input id="conferma" name="conferma" type="password" class="form-control" placeholder="Ripeti"
+                   minlength="8" autocomplete="new-password" required>
+            <label for="conferma">Ripeti la password</label>
+          </div></div>
+          <div class="form-text mt-1"><i class="bi bi-info-circle me-1"></i>Almeno 8 caratteri.</div>
+        </div>
+        <button class="btn btn-primary btn-lg w-100">Registrati</button>
+      </form>
+    </div>
+    <div class="card-footer bg-transparent text-center small text-body-secondary py-3">
+      Hai già un account? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Accedi</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

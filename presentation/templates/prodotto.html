@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% set pagina = 'prodotti' %}
+{% set modifica = prodotto is not none %}
+{% block titolo %}{{ prodotto.nome if modifica else 'Nuovo prodotto' }}{% endblock %}
+{% block contenuto %}
+{# Valori del modulo: quelli appena inviati (se c'è un errore) o quelli salvati. #}
+{% set nome = dati.get('nome', prodotto.nome if modifica else '') %}
+{% set descrizione = dati.get('descrizione', (prodotto.descrizione or '') if modifica else '') %}
+{% set categoria_id = dati.get('categoria', (prodotto.categoria.id|string) if modifica and prodotto.categoria else '') %}
+{% set posizione_id = dati.get('posizione', (prodotto.posizione.id|string) if modifica and prodotto.posizione else '') %}
+<main class="container py-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+      <li class="breadcrumb-item"><a href="{{ url_for('prodotti.elenco') }}" class="text-decoration-none"><i class="bi bi-boxes me-1"></i>Prodotti</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ prodotto.nome if modifica else 'Nuovo' }}</li>
+    </ol>
+  </nav>
+  <div class="intestazione">
+    <h1 class="h3 mb-1">{{ prodotto.nome if modifica else 'Nuovo prodotto' }}</h1>
+    <p class="text-body-secondary mb-0">{{ 'Modifica i dati del prodotto o aggiorna il suo stock.' if modifica else 'Inserisci i dati e la posizione del nuovo prodotto.' }}</p>
+  </div>
+
+  {% include '_messaggi.html' %}
+
+  <div class="row g-4">
+    <div class="{{ 'col-lg-7' if modifica else 'col-lg-8 col-xl-7' }}">
+      <form method="post" class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent py-3 fw-semibold"><i class="bi bi-card-text me-2 text-primary"></i>Dati del prodotto</div>
+        <div class="card-body vstack gap-3">
+          <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+          {% if errore %}
+          <div class="alert alert-danger d-flex gap-2 align-items-center mb-0 py-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>{{ errore }}
+          </div>
+          {% endif %}
+          <div>
+            <label for="nome" class="form-label">Nome</label>
+            <input id="nome" name="nome" class="form-control" value="{{ nome }}" maxlength="120" required {{ 'autofocus' if not modifica }}>
+          </div>
+          <div>
+            <label for="descrizione" class="form-label">Descrizione</label>
+            <input id="descrizione" name="descrizione" class="form-control" value="{{ descrizione }}" maxlength="500">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="categoria" class="form-label">Categoria</label>
+              <select id="categoria" name="categoria" class="form-select">
+                <option value="">— nessuna —</option>
+                {% for c in categorie %}
+                <option value="{{ c.id }}" {{ 'selected' if c.id|string == categoria_id }}>{{ c.nome }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="posizione" class="form-label">Posizione</label>
+              <select id="posizione" name="posizione" class="form-select">
+                <option value="">— non collocato —</option>
+                {% for magazzino, posti in posizioni|groupby('magazzino') %}
+                <optgroup label="{{ magazzino }}">
+                  {% for po in posti %}
+                  <option value="{{ po.id }}" {{ 'selected' if po.id|string == posizione_id }}>
+                    Corridoio {{ po.corridoio }}, blocco {{ po.blocco }}, fila {{ po.fila }}{% if po.livello is not none %}, livello {{ po.livello }}{% endif %}
+                  </option>
+                  {% endfor %}
+                </optgroup>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          {% if not modifica %}
+          <div class="col-md-4">
+            <label for="quantita" class="form-label">Quantità iniziale</label>
+            <input id="quantita" name="quantita" type="number" min="0" class="form-control" value="{{ dati.get('quantita', 0) }}">
+          </div>
+          {% endif %}
+        </div>
+        <div class="card-footer bg-transparent d-flex justify-content-end gap-2 py-3">
+          <a class="btn btn-light" href="{{ url_for('prodotti.elenco') }}">Annulla</a>
+          <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ 'Salva modifiche' if modifica else 'Crea prodotto' }}</button>
+        </div>
+      </form>
+    </div>
+
+    {% if modifica %}
+    <div class="col-lg-5">
+      <section class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent py-3 fw-semibold"><i class="bi bi-box-seam me-2 text-primary"></i>Stock</div>
+        <div class="card-body">
+          <div class="text-center mb-3">
+            <div class="small text-body-secondary text-uppercase">Stock attuale</div>
+            <div class="display-4 fw-bold font-monospace {{ 'text-danger' if prodotto.quantita == 0 else 'text-body-emphasis' }}">{{ prodotto.quantita }}</div>
+            {% if prodotto.quantita == 0 %}<span class="badge text-bg-danger">Esaurito</span>{% endif %}
+            {% if prodotto.posizione %}<div class="small text-body-secondary mt-2"><i class="bi bi-geo-alt me-1"></i>{{ prodotto.posizione.descrizione() }}</div>{% endif %}
+          </div>
+          <form method="post" action="{{ url_for('prodotti.stock', id=prodotto.id) }}">
+            <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+            <input type="hidden" name="da" value="scheda">
+            <div class="input-group">
+              <button class="btn btn-outline-danger" name="azione" value="diminuisci"><i class="bi bi-dash-lg me-1"></i>Scarica</button>
+              <input name="quantita" type="number" min="1" value="1" required class="form-control text-center" aria-label="Quantità">
+              <button class="btn btn-outline-success" name="azione" value="aumenta"><i class="bi bi-plus-lg me-1"></i>Carica</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

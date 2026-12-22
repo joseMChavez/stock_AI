@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% set pagina = 'prodotti' %}
+{% block titolo %}Prodotti{% endblock %}
+{% block stili %}<link rel="stylesheet" href="{{ url_for('static', filename='css/prodotti.css') }}">{% endblock %}
+{% block contenuto %}
+<main class="container py-4">
+  <div class="intestazione d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <h1 class="h3 mb-1">Prodotti</h1>
+      <p class="text-body-secondary mb-0">Cerca un prodotto per caricare o scaricare lo stock, modificarlo o crearne uno nuovo.</p>
+    </div>
+    <a class="btn btn-primary shadow-sm" href="{{ url_for('prodotti.nuovo') }}"><i class="bi bi-plus-lg me-1"></i>Nuovo prodotto</a>
+  </div>
+
+  <form method="get" class="card border-0 shadow-sm mb-3" role="search">
+    <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+      <div class="input-group flex-grow-1 w-auto" style="min-width: min(220px, 100%)">
+        <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+        <input name="q" value="{{ q }}" class="form-control" placeholder="Nome o descrizione, es. chiodi" aria-label="Cerca" autofocus>
+        <button class="btn btn-dark">Cerca</button>
+      </div>
+      {% if q %}<a class="btn btn-link text-decoration-none" href="{{ url_for('prodotti.elenco') }}"><i class="bi bi-x-circle me-1"></i>Mostra tutti</a>{% endif %}
+    </div>
+  </form>
+
+  {% include '_messaggi.html' %}
+
+  {% if prodotti %}
+  <p class="small text-body-secondary mb-2">
+    <strong>{{ prodotti|length }}</strong> prodott{{ 'o' if prodotti|length == 1 else 'i' }}{% if q %} per «{{ q }}»{% endif %}
+  </p>
+  <div class="card border-0 shadow-sm overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tabella-card tabella-prodotti">
+        <thead><tr><th>Prodotto</th><th>Categoria</th><th>Posizione</th><th class="text-end">Stock</th><th>Carico / scarico</th><th></th></tr></thead>
+        <tbody>
+        {% for p in prodotti %}
+        <tr>
+          <td class="c-prodotto">
+            <div class="fw-semibold">{{ p.nome }}</div>
+            {% if p.descrizione %}<div class="small text-body-secondary descrizione">{{ p.descrizione }}</div>{% endif %}
+          </td>
+          <td class="c-categoria">
+            {% if p.categoria %}<span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">{{ p.categoria.nome }}</span>
+            {% else %}<span class="text-body-tertiary senza-categoria">—</span>{% endif %}
+          </td>
+          <td class="c-posizione small">
+            {% if p.posizione %}<i class="bi bi-geo-alt text-primary me-1"></i>{{ p.posizione.descrizione() }}
+            {% else %}<span class="text-body-tertiary"><i class="bi bi-question-circle me-1"></i>non collocato</span>{% endif %}
+          </td>
+          <td class="c-stock text-end">
+            {% if p.quantita == 0 %}<span class="badge text-bg-danger">Esaurito</span>
+            {% else %}<span class="badge bg-success-subtle text-success-emphasis fs-6 fw-semibold font-monospace">{{ p.quantita }}</span>{% endif %}
+          </td>
+          <td class="c-carico">
+            <form method="post" action="{{ url_for('prodotti.stock', id=p.id) }}">
+              <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+              <input type="hidden" name="da" value="elenco">
+              <input type="hidden" name="q" value="{{ q }}">
+              <div class="input-group input-group-sm flex-nowrap gruppo-stock">
+                <button class="btn btn-outline-danger" name="azione" value="diminuisci" title="Scarico" aria-label="Diminuisci stock di {{ p.nome }}"><i class="bi bi-dash-lg"></i></button>
+                <input name="quantita" type="number" min="1" value="1" required class="form-control text-center" aria-label="Quantità">
+                <button class="btn btn-outline-success" name="azione" value="aumenta" title="Carico" aria-label="Aumenta stock di {{ p.nome }}"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </form>
+          </td>
+          <td class="c-modifica text-end">
+            <a class="btn btn-sm btn-light text-nowrap" href="{{ url_for('prodotti.scheda', id=p.id) }}"><i class="bi bi-pencil me-1"></i>Modifica</a>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <div class="icona-grande mb-3"><i class="bi {{ 'bi-search' if q else 'bi-inbox' }}"></i></div>
+      {% if q %}
+      <h2 class="h5">Nessun prodotto trovato per «{{ q }}»</h2>
+      <p class="text-body-secondary">Prova con un altro termine oppure crealo adesso.</p>
+      {% else %}
+      <h2 class="h5">Il catalogo è vuoto</h2>
+      <p class="text-body-secondary">Inizia aggiungendo il primo prodotto.</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{{ url_for('prodotti.nuovo') }}"><i class="bi bi-plus-lg me-1"></i>Crea prodotto</a>
+    </div>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,79 @@
+/* Ritocchi comuni sopra Bootstrap 5.3. */
+:root {
+  --mi-blu: #2563eb;
+  --mi-indaco: #4f46e5;
+  --mi-notte: #0f172a;
+  --mi-gradiente: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 55%, #7c3aed 100%);
+  --bs-border-radius: .6rem;
+  --bs-border-radius-lg: .9rem;
+}
+body { min-height: 100vh; background-color: #f4f6fb; }
+.card { border-radius: var(--bs-border-radius-lg); }
+.card-header, .card-footer { border-color: var(--bs-border-color-translucent); }
+.min-w-0 { min-width: 0; }
+
+/* ---------------------------------------------------------------- barra in alto */
+.barra-principale {
+  background: rgba(15, 23, 42, .92);
+  backdrop-filter: saturate(180%) blur(10px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 6px 20px rgba(15, 23, 42, .2);
+}
+.barra-principale .navbar-brand { font-weight: 700; letter-spacing: -.01em; }
+.logo {
+  display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem;
+  border-radius: .6rem; background: var(--mi-gradiente); color: #fff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, .45);
+}
+.barra-principale .nav-link {
+  border-radius: 999px; padding: .45rem .95rem !important; transition: background .15s, color .15s;
+}
+.barra-principale .nav-link:hover { background: rgba(255, 255, 255, .08); }
+.barra-principale .nav-link.active { background: rgba(255, 255, 255, .14); color: #fff; font-weight: 600; }
+
+.utente-menu {
+  color: #fff; border: 1px solid rgba(255, 255, 255, .12); border-radius: 999px;
+  padding: .3rem .8rem .3rem .3rem;
+}
+.utente-menu:hover, .utente-menu.show { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .2); }
+.utente-menu .ruolo { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; opacity: .65; }
+.avatar {
+  display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; font-weight: 700; font-size: .9rem;
+}
+@media (max-width: 991.98px) {
+  .barra-principale .navbar-collapse { padding: .75rem 0; }
+  .utente-menu { margin-top: .5rem; }
+}
+
+/* ---------------------------------------------------------------- intestazioni di pagina */
+.intestazione { margin-bottom: 1.5rem; }
+.intestazione h1 { font-weight: 700; letter-spacing: -.02em; }
+.icona-titolo {
+  display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: .5rem;
+  background: rgba(79, 70, 229, .1); color: var(--mi-indaco);
+}
+.icona-grande {
+  display: inline-grid; place-items: center; width: 4rem; height: 4rem; border-radius: 1.2rem;
+  background: rgba(79, 70, 229, .1); color: var(--mi-indaco); font-size: 1.8rem;
+}
+
+/* ---------------------------------------------------------------- tabelle */
+.tabella-card thead th {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg); border-bottom-width: 1px; white-space: nowrap;
+}
+.tabella-card td, .tabella-card th { padding: .8rem 1rem; }
+.tabella-card tbody tr:last-child td { border-bottom: 0; }
+
+/* ---------------------------------------------------------------- accesso e registrazione */
+.pagina-accesso {
+  display: grid; place-items: center; padding: 2rem 1rem;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(124, 58, 237, .35), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(37, 99, 235, .35), transparent 45%),
+    var(--mi-notte);
+}
+.scheda-accesso { width: 100%; max-width: 420px; }
+.scheda-accesso .logo { width: 3rem; height: 3rem; font-size: 1.4rem; border-radius: .9rem; }
+
+.messaggi:empty { display: none; }

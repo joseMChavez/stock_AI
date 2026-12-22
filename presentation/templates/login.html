@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titolo %}Accesso{% endblock %}
+{% block classe_corpo %}pagina-accesso{% endblock %}
+{% block contenuto %}
+<main class="scheda-accesso">
+  <div class="text-center text-white mb-4">
+    <span class="logo mb-3"><i class="bi bi-box-seam-fill"></i></span>
+    <h1 class="h3 fw-bold mb-1">Magazzino Intelligente</h1>
+    <p class="opacity-75 mb-0">Accedi per continuare.</p>
+  </div>
+  <div class="card border-0 shadow-lg">
+    <div class="card-body p-4">
+      <form method="post" class="vstack gap-3">
+        <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+        {% if errore %}
+        <div class="alert alert-danger d-flex gap-2 align-items-center mb-0 py-2" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>{{ errore }}
+        </div>
+        {% endif %}
+        <div class="form-floating">
+          <input id="utente_nome" name="utente_nome" class="form-control" placeholder="Nome utente"
+                 value="{{ utente_nome or '' }}" autocomplete="username" required autofocus>
+          <label for="utente_nome"><i class="bi bi-person me-1"></i>Nome utente</label>
+        </div>
+        <div class="form-floating">
+          <input id="password" name="password" type="password" class="form-control" placeholder="Password"
+                 autocomplete="current-password" required>
+          <label for="password"><i class="bi bi-lock me-1"></i>Password</label>
+        </div>
+        <button class="btn btn-primary btn-lg w-100">Accedi <i class="bi bi-arrow-right ms-1"></i></button>
+      </form>
+    </div>
+    <div class="card-footer bg-transparent text-center small text-body-secondary py-3">
+      Non hai un account? <a href="{{ url_for('auth.registro') }}" class="fw-semibold">Registrati</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

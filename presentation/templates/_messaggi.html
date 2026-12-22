@@ -1,0 +1,10 @@
+{% set stili = {'ok': ('success', 'bi-check-circle-fill'), 'errore': ('danger', 'bi-exclamation-triangle-fill')} %}
+<div class="messaggi" role="status">
+{% for categoria, messaggio in get_flashed_messages(with_categories=true) %}
+  {% set colore, icona = stili.get(categoria, ('info', 'bi-info-circle-fill')) %}
+  <div class="alert alert-{{ colore }} alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm border-0" role="alert">
+    <i class="bi {{ icona }}"></i><div>{{ messaggio }}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Chiudi"></button>
+  </div>
+{% endfor %}
+</div>

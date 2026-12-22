@@ -1,0 +1,53 @@
+{# Barra in alto, comune a tutte le pagine riservate. pagina = voce attiva. #}
+{% set nome_visibile = utente.nome or utente.utente_nome %}
+{% macro voce(endpoint, chiave, icona, testo) %}
+  <li class="nav-item">
+    <a class="nav-link d-flex align-items-center gap-2 {{ 'active' if pagina == chiave }}"
+       href="{{ url_for(endpoint) }}" {% if pagina == chiave %}aria-current="page"{% endif %}>
+      <i class="bi {{ icona }}"></i>{{ testo }}
+    </a>
+  </li>
+{% endmacro %}
+<nav class="navbar navbar-expand-lg barra-principale sticky-top" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index.pagina_principale') }}">
+      <span class="logo"><i class="bi bi-box-seam-fill"></i></span>
+      <span>Magazzino <span class="fw-light opacity-75">Intelligente</span></span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principale"
+            aria-controls="menu-principale" aria-expanded="false" aria-label="Apri il menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu-principale">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        {{ voce('index.pagina_principale', 'ricerca', 'bi-search', 'Ricerca') }}
+        {% if utente.ha_ruolo('magazziniere') %}
+        {{ voce('prodotti.elenco', 'prodotti', 'bi-boxes', 'Prodotti') }}
+        {{ voce('utenti.gestione_utenti', 'utenti', 'bi-people', 'Utenti') }}
+        {% endif %}
+      </ul>
+      <div class="dropdown">
+        <button class="btn utente-menu d-flex align-items-center gap-2 dropdown-toggle" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="avatar">{{ nome_visibile[:1]|upper }}</span>
+          <span class="d-flex flex-column align-items-start lh-sm">
+            <span class="small fw-semibold">{{ nome_visibile }}</span>
+            <span class="ruolo">{{ utente.ruolo }}</span>
+          </span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+          <li><h6 class="dropdown-header">Connesso come <strong>{{ utente.utente_nome }}</strong></h6></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+              <button class="dropdown-item text-danger d-flex align-items-center gap-2">
+                <i class="bi bi-box-arrow-right"></i>Esci
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>

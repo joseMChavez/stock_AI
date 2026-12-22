@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% set pagina = 'utenti' %}
+{% block titolo %}Utenti{% endblock %}
+{% block contenuto %}
+<main class="container py-4">
+  <div class="intestazione">
+    <h1 class="h3 mb-1">Utenti</h1>
+    <p class="text-body-secondary mb-0">Crea utenti, cambia il loro ruolo o disattivali.</p>
+  </div>
+
+  {% include '_messaggi.html' %}
+
+  <form method="post" class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent py-3 fw-semibold"><i class="bi bi-person-plus me-2 text-primary"></i>Nuovo utente</div>
+    <div class="card-body">
+      <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+      <input type="hidden" name="azione" value="crea">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-6 col-lg">
+          <label for="n_utente" class="form-label small">Nome utente</label>
+          <input id="n_utente" name="utente_nome" class="form-control" pattern="[A-Za-z0-9._\-]{3,30}" required>
+        </div>
+        <div class="col-md-6 col-lg">
+          <label for="n_nome" class="form-label small">Nome e cognome</label>
+          <input id="n_nome" name="nome" class="form-control">
+        </div>
+        <div class="col-md-6 col-lg">
+          <label for="n_password" class="form-label small">Password</label>
+          <input id="n_password" name="password" type="password" class="form-control" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="col-md-4 col-lg-2">
+          <label for="n_ruolo" class="form-label small">Ruolo</label>
+          <select id="n_ruolo" name="ruolo" class="form-select">{% for r in ruoli %}<option>{{ r }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-2 col-lg-auto">
+          <button class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Crea</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="card border-0 shadow-sm overflow-hidden">
+    <div class="card-header bg-transparent py-3 fw-semibold d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-people me-2 text-primary"></i>Utenti registrati</span>
+      <span class="badge rounded-pill text-bg-light">{{ utenti|length }}</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tabella-card">
+        <thead><tr><th>Utente</th><th>Ruolo</th><th>Stato</th></tr></thead>
+        <tbody>
+        {% for u in utenti %}
+        <tr class="{{ '' if u.attivo else 'opacity-50' }}">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar">{{ (u.nome or u.utente_nome)[:1]|upper }}</span>
+              <div class="lh-sm">
+                <div class="fw-semibold">{{ u.nome or u.utente_nome }}{% if u.id == utente.id %} <span class="badge bg-primary-subtle text-primary-emphasis">tu</span>{% endif %}</div>
+                <div class="small text-body-secondary">@{{ u.utente_nome }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            {% if u.id == utente.id %}<span class="badge text-bg-dark">{{ u.ruolo }}</span>
+            {% else %}
+            <form method="post" class="d-flex gap-2 align-items-center">
+              <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+              <input type="hidden" name="azione" value="ruolo">
+              <input type="hidden" name="utente_nome" value="{{ u.utente_nome }}">
+              <select name="ruolo" class="form-select form-select-sm" style="width: auto" aria-label="Ruolo di {{ u.utente_nome }}">
+                {% for r in ruoli %}<option {{ 'selected' if r == u.ruolo }}>{{ r }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-sm btn-outline-primary" title="Salva ruolo"><i class="bi bi-check-lg"></i></button>
+            </form>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.id == utente.id %}<span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-circle-fill me-1 small"></i>attivo</span>
+            {% else %}
+            <form method="post" class="d-flex gap-2 align-items-center">
+              <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+              <input type="hidden" name="azione" value="{{ 'disattiva' if u.attivo else 'attiva' }}">
+              <input type="hidden" name="utente_nome" value="{{ u.utente_nome }}">
+              {% if u.attivo %}
+              <span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-circle-fill me-1 small"></i>attivo</span>
+              <button class="btn btn-sm btn-outline-danger ms-auto"><i class="bi bi-person-slash me-1"></i>Disattiva</button>
+              {% else %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis"><i class="bi bi-circle me-1 small"></i>disattivato</span>
+              <button class="btn btn-sm btn-outline-success ms-auto"><i class="bi bi-person-check me-1"></i>Attiva</button>
+              {% endif %}
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+{% endblock %}

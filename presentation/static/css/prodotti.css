@@ -1,0 +1,35 @@
+/* Elenco dei prodotti (prodotti.html). */
+.tabella-prodotti .descrizione { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabella-prodotti .gruppo-stock { width: 140px; }
+
+/* Sotto i 992px la tabella diventa un elenco di schede: una per prodotto. */
+@media (max-width: 991.98px) {
+  .tabella-prodotti thead { display: none; }
+  .tabella-prodotti, .tabella-prodotti tbody { display: block; }
+  .tabella-prodotti tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "prodotto  prodotto  stock"
+      "categoria posizione posizione"
+      "carico    carico    modifica";
+    gap: .6rem .75rem; align-items: center;
+    padding: 1rem; border-bottom: 1px solid var(--bs-border-color);
+  }
+  .tabella-prodotti tbody tr:last-child { border-bottom: 0; }
+  .tabella-prodotti tbody td {
+    padding: 0 !important; border: 0; background: transparent; box-shadow: none !important; min-width: 0;
+  }
+  .c-prodotto  { grid-area: prodotto; }
+  .c-stock     { grid-area: stock; }
+  .c-categoria { grid-area: categoria; }
+  .c-posizione { grid-area: posizione; }
+  .c-carico    { grid-area: carico; }
+  .c-modifica  { grid-area: modifica; }
+
+  .tabella-prodotti .descrizione { max-width: none; white-space: normal; }
+  .c-categoria:has(.senza-categoria) { display: none; }
+  .c-categoria:has(.senza-categoria) + .c-posizione { grid-column: 1 / -1; }
+  .c-carico .gruppo-stock { width: 100%; max-width: 220px; }
+  .c-carico .btn { padding-inline: .9rem; }
+}

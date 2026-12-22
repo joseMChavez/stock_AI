@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% set pagina = 'ricerca' %}
+{% block titolo %}Ricerca{% endblock %}
+{% block stili %}<link rel="stylesheet" href="{{ url_for('static', filename='css/ricerca.css') }}">{% endblock %}
+{% block contenuto %}
+<header class="eroe text-white">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <span class="badge rounded-pill text-bg-light bg-opacity-25 mb-3 px-3 py-2 fw-normal etichetta-eroe">
+          <i class="bi bi-stars me-1"></i>Ricerca in linguaggio naturale
+        </span>
+        <h1 class="display-6 fw-bold mb-2">Dove si trova un prodotto?</h1>
+        <p class="lead opacity-75 mb-4">Chiedi come lo diresti a un collega: ti diciamo magazzino, corridoio, blocco e fila.</p>
+
+        <form id="modulo" class="ricerca-grande shadow-lg" role="search">
+          <i class="bi bi-search ms-3 text-secondary"></i>
+          <input id="domanda" class="form-control border-0 shadow-none" placeholder="Es. dove sono i chiodi?"
+                 autocomplete="off" aria-label="Domanda" autofocus>
+          <button id="invia" class="btn btn-primary rounded-pill px-4">
+            <span class="testo">Cerca</span>
+            <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 suggerimenti">
+          <span class="small opacity-75 me-1">Prova:</span>
+          <button type="button" class="btn btn-sm btn-chip">dove sono le viti?</button>
+          <button type="button" class="btn btn-sm btn-chip">prodotti esauriti</button>
+          <button type="button" class="btn btn-sm btn-chip">cosa c'è nel corridoio A?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+{# Solo per mostrare i controlli: il permesso vero lo verifica il server su /api/prodotti. #}
+<main class="container py-4 contenuto-sovrapposto" id="pagina-ricerca"
+      data-magazziniere="{{ '1' if utente.ha_ruolo('magazziniere') else '' }}">
+  <div class="row g-4">
+    <section class="col-lg-8" aria-live="polite">
+      <div id="risultato">
+        <div class="card border-0 shadow-sm stato-vuoto">
+          <div class="card-body text-center py-5">
+            <div class="icona-grande mb-3"><i class="bi bi-geo-alt"></i></div>
+            <h2 class="h5">Fai una domanda per iniziare</h2>
+            <p class="text-body-secondary mb-0">Il risultato con la posizione esatta comparirà qui.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0 pt-3 d-flex align-items-center justify-content-between">
+          <h2 class="h6 mb-0 d-flex align-items-center gap-2">
+            <span class="icona-titolo"><i class="bi bi-fire"></i></span>Ricerche più frequenti
+          </h2>
+          <span class="badge text-bg-light">Top 10</span>
+        </div>
+        <div id="top10" class="list-group list-group-flush classifica">
+          <div class="list-group-item text-body-secondary small py-4 text-center border-0">
+            <i class="bi bi-hourglass d-block fs-4 mb-1"></i>Nessuna ricerca ancora.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='js/ricerca.js') }}"></script>{% endblock %}
