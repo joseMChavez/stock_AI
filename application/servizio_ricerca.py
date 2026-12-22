@@ -2,8 +2,9 @@
 
 Ordine di risoluzione (dal più veloce al più lento):
   1. ID della consulta (hash del testo normalizzato) già presente in cache -> riusa la SQL.
-  2. Consulta semanticamente simile (embedding)                           -> riusa la SQL.
-  3. Altrimenti il modello IA genera una SQL nuova, che viene validata e salvata.
+  2. Ricerca diretta delle parole chiave in nome/descrizione (senza IA)    -> SQL deterministica.
+  3. Consulta semanticamente simile (embedding)                           -> riusa la SQL.
+  4. Altrimenti il modello IA genera una SQL nuova, che viene validata e salvata.
 La SQL viene sempre rieseguita sul catalogo, quindi posizioni e quantità sono sempre aggiornate.
 """
 import hashlib
@@ -41,6 +42,25 @@ def normalizza(testo: str) -> str:
     return ' '.join(chiave or parole)
 
 
+def radice(parola: str) -> str:
+    """Toglie l'ultima lettera (es. 'trapani' -> 'trapan', 'viti' -> 'vit'): copre singolare e plurale."""
+    return parola[:-1] if len(parola) >= 4 and not parola.isdigit() else parola
+
+
+def sql_ricerca_testuale(testo_normalizzato: str) -> str:
+    """SQL deterministica, senza IA: ogni parola chiave deve comparire nel nome o nella descrizione.
+
+    Le parole normalizzate contengono solo caratteri \\w, quindi non possono chiudere la stringa;
+    l'escape degli apici è solo una garanzia in più.
+    """
+    condizioni = []
+    for parola in testo_normalizzato.split():
+        r = radice(parola).replace("'", "''")
+        condizioni.append(f"(instr(lower(prodotto), '{r}') > 0"
+                          f" OR instr(lower(coalesce(descrizione, '')), '{r}') > 0)")
+    return 'SELECT * FROM vista_prodotti WHERE ' + ' AND '.join(condizioni)
+
+
 def id_consulta(testo_normalizzato: str) -> str:
     return hashlib.sha256(testo_normalizzato.encode()).hexdigest()[:16]
 
@@ -49,7 +69,7 @@ def id_consulta(testo_normalizzato: str) -> str:
 class Risultato:
     id_consulta: str
     domanda: str
-    origine: str                # 'cache' | 'semantica' | 'ia'
+    origine: str                # 'cache' | 'testo' | 'semantica' | 'ia'
     sql: str
     colonne: list[str]
     righe: list[dict]
@@ -115,7 +135,13 @@ class ServizioRicerca:
             if risultato:
                 return risultato
 
-        # 2. Consulta semanticamente simile
+        # 2. Ricerca diretta per nome/descrizione: se l'utente scrive il nome del prodotto
+        #    non serve il modello (che con nomi nuovi può sbagliare la radice o lo schema).
+        risultato = self._ricerca_testuale(id, domanda, normalizzata)
+        if risultato:
+            return risultato
+
+        # 3. Consulta semanticamente simile
         embedding = self._ia.embedding(normalizzata)
         if embedding:
             simile = self._repo.piu_simile(embedding)
@@ -124,7 +150,7 @@ class ServizioRicerca:
                 if risultato:
                     return risultato
 
-        # 3. Il modello genera una query nuova (con un secondo tentativo se la SQL è sbagliata)
+        # 4. Il modello genera una query nuova (con un secondo tentativo se la SQL è sbagliata)
         sql, colonne, righe = self._genera_ed_esegui(domanda)
         if not righe:
             # Non si salva: una query senza risultati potrebbe essere sbagliata.
@@ -153,6 +179,22 @@ class ServizioRicerca:
                 for c in self._repo.top(10)]
 
     # --- interni ------------------------------------------------------------------
+    def _ricerca_testuale(self, id: str, domanda: str, normalizzata: str) -> Risultato | None:
+        sql = sql_ricerca_testuale(normalizzata)
+        try:
+            colonne, righe = esegui_query_sicura(sql)
+        except ERRORI_SQL as e:
+            log.warning('ricerca testuale non valida per %r: %s: %s', domanda, type(e).__name__, e)
+            return None
+        if not righe:
+            return None
+        # Salvata senza embedding: si riusa solo con la stessa domanda (cache per ID),
+        # non come "consulta simile" per prodotti diversi.
+        consulta = self._repo.salva(id, domanda, normalizzata, sql, None)
+        if consulta is None:
+            consulta = Consulta(id, domanda, normalizzata, sql, None, 1, '', '')
+        return self._risultato(consulta, domanda, 'testo', colonne, righe)
+
     def _genera_ed_esegui(self, domanda: str) -> tuple[str, list[str], list[dict]]:
         errore_precedente: tuple[str, str] | None = None
         ultima_eccezione: Exception | None = None

@@ -4,7 +4,8 @@ const $ = (id) => document.getElementById(id);
 // Origine della risposta: etichetta, colore del badge e icona.
 const ORIGINI = {
   cache: ['dalla cache (ID)', 'success', 'bi-lightning-charge-fill'],
-  semantica: ['consulta simile in cache', 'info', 'bi-diagram-3-fill'],
+  testo: ['ricerca per nome', 'secondary', 'bi-search'],
+  semantica:['consulta simile in cache', 'info', 'bi-diagram-3-fill'],
   ia: ["generata dall'IA", 'primary', 'bi-stars'],
 };
 
