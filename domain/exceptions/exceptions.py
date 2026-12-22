@@ -34,3 +34,5 @@ class ProdottoNonTrovato(LookupError):
 
 class StockInsufficiente(ValueError):
     pass
+class SqlNonValida(ValueError):
+    pass

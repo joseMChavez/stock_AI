@@ -53,7 +53,7 @@ class RepositorioProdotti(IRepositorioProdotti):
         return _da_riga(r) if r else None
 
     def per_nome_prodotto(self, testo: str) -> list[Prodotto]:
-        # instr invece di LIKE: '%' e '_' scritti dall'utente non diventano caratteri jolly.
+        
         righe = self._conn.execute(
             _SELECT + 'WHERE instr(lower(p.nome), lower(?)) > 0'
                       " OR instr(lower(coalesce(p.descrizione, '')), lower(?)) > 0"
@@ -108,8 +108,6 @@ class RepositorioProdotti(IRepositorioProdotti):
         return cursore.rowcount > 0
 
     def diminuire_stock(self, prodotto_id: int, quantita: int) -> bool:
-        # Controllo e sottrazione nella stessa istruzione: due prelievi contemporanei
-        # non possono portare lo stock sotto zero.
         with self._conn:
             cursore = self._conn.execute(
                 'UPDATE prodotti SET quantita = quantita - ? WHERE id = ? AND quantita >= ?',

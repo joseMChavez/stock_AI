@@ -2,6 +2,7 @@
 import sqlite3
 from pathlib import Path
 
+from domain.exceptions.exceptions import SqlNonValida
 from infrastructure import config
 
 SCHEMA_CATALOGO = """
@@ -100,11 +101,7 @@ def esegui_query_sicura(sql: str, limite: int = config.MAX_RISULTATI) -> tuple[l
     finally:
         conn.close()
 
-
-class SqlNonValida(ValueError):
-    pass
-
-
+ 
 def valida_sql(sql: str) -> None:
     pulita = sql.strip().rstrip(';').strip()
     if not pulita:

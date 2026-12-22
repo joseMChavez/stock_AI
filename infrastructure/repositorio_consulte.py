@@ -51,14 +51,14 @@ class RepositorioConsulte(IRepositorioConsulte):
         self._conn.executescript(SCHEMA_CONSULTE)
 
     def per_id(self, id: str) -> Consulta | None:
-        r = self._conn.execute('SELECT * FROM consulte WHERE id = ?', (id,)).fetchone()
+        r = self._conn.execute('SELECT id,testo,testo_normalizzato,sql_generata,embedding,contatore,creata_il,ultimo_uso FROM consulte WHERE id = ?', (id,)).fetchone()
         return _da_riga(r) if r else None
 
     def piu_simile(self, embedding: list[float]) -> tuple[Consulta, float] | None:
         migliore: tuple[Consulta, float] | None = None
-        for r in self._conn.execute('SELECT * FROM consulte WHERE embedding IS NOT NULL'):
+        for r in self._conn.execute('SELECT id,testo,testo_normalizzato,sql_generata,embedding,contatore,creata_il,ultimo_uso FROM consulte WHERE embedding IS NOT NULL'):
             c = _da_riga(r)
-            if c.embedding is None:  # la SQL già li esclude; serve al controllo dei tipi
+            if c.embedding is None:   
                 continue
             s = similarita_coseno(embedding, c.embedding)
             if migliore is None or s > migliore[1]:

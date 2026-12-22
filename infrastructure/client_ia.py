@@ -67,14 +67,14 @@ class ClientIA(IClientIA):
                 temperature=0,
                 response_format=_FORMATO,
             )
-        except APIError as e:  # rete, timeout, modello non caricato, ecc.
+        except APIError as e:  
             raise ErroreIA(f'LM Studio non raggiungibile: {e}') from e
 
         contenuto = risposta.choices[0].message.content or ''
         try:
             sql = json.loads(contenuto)['sql']
         except (json.JSONDecodeError, KeyError, TypeError):
-            # Ripiego: estrae la SELECT dal testo libero.
+           
             trovato = re.search(r'(?is)\b(select|with)\b.*', contenuto)
             if not trovato:
                 raise ErroreIA(f'risposta del modello non valida: {contenuto[:200]}')

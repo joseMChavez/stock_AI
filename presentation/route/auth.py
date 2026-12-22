@@ -26,11 +26,6 @@ def servizio_autenticazione() -> ServizioAutenticazione:
     """Il servizio è composto in app.py e registrato in app.extensions."""
     return current_app.extensions['autenticazione']
 
-
-# ---------------------------------------------------------------- sessione
-# before_app_request / app_context_processor: valgono per tutta l'app, non solo per
-# le rotte di questo blueprint.
-
 @auth_bp.before_app_request
 def carica_utente() -> None:
     """Ad ogni richiesta rilegge l'utente: se è stato disattivato, esce subito."""
@@ -39,10 +34,6 @@ def carica_utente() -> None:
     if id is not None and g.utente is None:
         session.pop('utente_id', None)
 
-
-# I moduli HTML portano un token legato alla sessione: un altro sito non può conoscerlo,
-# quindi non può inviare moduli a nome dell'utente (CSRF). Le API JSON non ne hanno
-# bisogno: un altro sito non può inviare JSON senza il permesso CORS.
 def token_csrf() -> str:
     if 'csrf' not in session:
         session['csrf'] = secrets.token_urlsafe(32)
@@ -62,9 +53,6 @@ def verifica_csrf() -> None:
         if not inviato or not secrets.compare_digest(inviato, atteso):
             abort(400, 'Modulo scaduto: ricarica la pagina e riprova.')
 
-
-# ---------------------------------------------------------------- aiuti
-
 def _ip() -> str:
     # Dietro un proxy (nginx…) servirebbe werkzeug.middleware.proxy_fix.ProxyFix.
     return request.remote_addr or ''
@@ -81,9 +69,7 @@ def _destinazione_sicura(next: str | None) -> str:
         return next
     return url_for('index.pagina_principale')
 
-
-# ---------------------------------------------------------------- rotte
-
+ 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if g.utente is not None:

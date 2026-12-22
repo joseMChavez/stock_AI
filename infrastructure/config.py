@@ -32,7 +32,7 @@ def chiave_segreta() -> str:
     FILE_CHIAVE_SEGRETA.write_text(chiave)
     FILE_CHIAVE_SEGRETA.chmod(0o600)
     return chiave
-
+# ochio LM Studio, se puo cambiare per OLLAMAs
 LMSTUDIO_URL = os.getenv('LMSTUDIO_URL', 'http://localhost:1234/v1')
 LMSTUDIO_MODELLO = os.getenv('LMSTUDIO_MODELLO', 'nvidia/nemotron-3-nano-4b')
 LMSTUDIO_MODELLO_EMBEDDING = os.getenv('LMSTUDIO_MODELLO_EMBEDDING', 'text-embedding-nomic-embed-text-v1.5')
