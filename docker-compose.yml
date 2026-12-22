@@ -4,7 +4,10 @@ services:
     image: magazzino-intelligente
     ports:
       # Porta sull'host: http://localhost:8000 (cambiala con PORTA=... nel file .env).
-      - "127.0.0.1:${PORTA:-8000}:8000"
+      # Di default solo da questa macchina. Per aprirla ad altri dispositivi della rete
+      # metti nel .env INDIRIZZO=<IP di questa macchina nella LAN>, es. 192.168.1.19.
+      # Attenzione: Docker scavalca ufw, quindi la porta è raggiungibile da tutta quella rete.
+      - "${INDIRIZZO:-127.0.0.1}:${PORTA:-8000}:8000"
     # Stesso UID/GID dell'utente dell'host, così i file in ./dati restano tuoi.
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
