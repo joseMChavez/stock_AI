@@ -27,5 +27,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
 
 # Un solo processo con più thread: le connessioni SQLite si aprono all'avvio e non
 # vanno condivise tra processi; con un processo anche la chiave di sessione è una sola.
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "8", \
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4",  \
      "--timeout", "180", "--access-logfile", "-", "presentation.app:app"]
